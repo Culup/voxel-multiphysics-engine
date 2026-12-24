@@ -10,10 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ThermalMaterialTest {
 
-    final String VALID_NAME = "Test Material";
-    final double VALID_DENSITY = 1000;
-    final double VALID_SPECIFIC_HEAT_CAPACITY = 500;
-    final double VALID_CONDUCTIVITY = 50;
+    private static final String VALID_NAME = "Test Material";
+    private static final double VALID_DENSITY = 1000;
+    private static final double VALID_SPECIFIC_HEAT_CAPACITY = 500;
+    private static final double VALID_CONDUCTIVITY = 50;
 
 
     @ParameterizedTest
