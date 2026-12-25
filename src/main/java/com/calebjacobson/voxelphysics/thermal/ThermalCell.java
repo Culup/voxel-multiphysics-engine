@@ -59,8 +59,11 @@ public class ThermalCell {
      *         result in a negative or non-finite temperature
      */
     public void addEnergy(double energy, double volume) {
+        temperature = temperatureAfterEnergyChange(energy, volume);
+    }
+
+    public double temperatureAfterEnergyChange(double energy, double volume) {
         requireFinite(energy, "Energy");
-        double newTemperature = temperature + energy / totalHeatCapacity(volume);
-        temperature = requireNonNegativeFinite(newTemperature, "New Temperature");
+        return requireNonNegativeFinite(temperature + energy / totalHeatCapacity(volume), "Temperature After Energy Change");
     }
 }

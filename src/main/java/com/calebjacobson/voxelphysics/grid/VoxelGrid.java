@@ -22,17 +22,29 @@ public class VoxelGrid<T> {
         requireNonNull(cell, "Cell");
         gridMap.put(pos, cell);
     }
+    public void set(int x, int y, int z, T cell) {
+        set(new VoxelPosition(x, y, z), cell);
+    }
     public T get(VoxelPosition pos) {
         requireNonNull(pos, "Voxel Position");
         return gridMap.get(pos);
+    }
+    public T get(int x, int y, int z) {
+        return get(new VoxelPosition(x, y, z));
     }
     public T remove(VoxelPosition pos) {
         requireNonNull(pos, "Voxel Position");
         return gridMap.remove(pos);
     }
+    public T remove(int x, int y, int z) {
+        return remove(new VoxelPosition(x, y, z));
+    }
     public boolean contains(VoxelPosition pos) {
         requireNonNull(pos, "Voxel Position");
         return gridMap.containsKey(pos);
+    }
+    public boolean contains(int x, int y, int z) {
+        return contains(new VoxelPosition(x, y, z));
     }
     public int size() {
         return gridMap.size();
