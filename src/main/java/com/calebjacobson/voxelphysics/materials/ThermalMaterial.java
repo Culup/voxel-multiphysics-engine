@@ -1,25 +1,41 @@
 package com.calebjacobson.voxelphysics.materials;
 
-// Will be assuming material properties ~ constant for initial implementation
-// density - kg/m^3, specific heat capacity - J/(kg*K), thermal conductivity - W/(m * K)
+import static com.calebjacobson.voxelphysics.util.Preconditions.*;
+
+/**
+ * Represents the immutable thermal properties of a homogeneous material.
+ * Material properties are assumed to remain constant with temperature
+ * and pressure, with no phase transitions.
+ *
+ * @param name the non-null, non-blank material name
+ * @param density the mass density in kg/m³; finite and positive
+ * @param specificHeatCapacity the specific heat capacity in J/(kg·K);
+ *                             finite and positive
+ * @param thermalConductivity the thermal conductivity in W/(m·K);
+ *                            finite and non-negative
+ */
 public record ThermalMaterial(String name, double density, double specificHeatCapacity, double thermalConductivity) {
+    /**
+     * Validates and constructs a thermal material.
+     * @throws IllegalArgumentException if any material property
+     *         violates its defined constraints
+     */
     public ThermalMaterial {
-        if(!Double.isFinite(density) || density <= 0) {
-            throw new IllegalArgumentException("Density must be finite and positive");
-        }
-        if(!Double.isFinite(specificHeatCapacity) || specificHeatCapacity <= 0) {
-            throw new IllegalArgumentException("Specific heat capacity must be finite and positive");
-        }
-        if(!Double.isFinite(thermalConductivity) || thermalConductivity < 0) {
-            throw new IllegalArgumentException("Thermal conductivity must be finite and non-negative");
-        }
-        if(name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name must be non-null and not blank");
-        }
+        requirePositiveFinite(density, "Density");
+        requirePositiveFinite(specificHeatCapacity, "Specific Heat Capacity");
+        requireNonNegativeFinite(thermalConductivity, "Thermal Conductivity");
+        requireNonBlank(name, "Name");
+    }
+    /**
+     * Calculates the thermal diffusivity of the material as the ratio
+     * of thermal conductivity to volumetric heat capacity.
+     * @return the thermal diffusivity in m²/s
+     */
+    public double thermalDiffusivity() {
+        return thermalConductivity/ volumetricHeatCapacity();
     }
 
-    // thermal diffusivity ~ m^2/s
-    public double thermalDiffusivity() {
-        return thermalConductivity/(density * specificHeatCapacity);
+    public double volumetricHeatCapacity() {
+        return density * specificHeatCapacity;
     }
 }

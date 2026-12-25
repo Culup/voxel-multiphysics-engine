@@ -2,43 +2,27 @@ package com.calebjacobson.voxelphysics.thermal;
 
 import com.calebjacobson.voxelphysics.materials.ThermalMaterial;
 
+import static com.calebjacobson.voxelphysics.util.Preconditions.*;
+
 /**
- * Represents a homogeneous thermal cell with a spatially uniform temperature.
- * Assumes fixed volume, constant material properties,
- * and no phase transitions.
+ * Represents the local thermal state of a homogeneous material.
+ * Assumes spatially uniform temperature, constant material properties,
+ * and no phase transitions. Physical volume is supplied externally.
  */
 public class ThermalCell {
-    private final double volume; // m^3
     private double temperature; // K
     private final ThermalMaterial material;
 
     /**
      * Constructs a homogenous thermal cell
-     * @param volume cell's volume in cubic meters (m^3)
      * @param temperature cell's temperature in Kelvin (K)
      * @param material cell's ThermalMaterial
      */
-    public ThermalCell(double volume, double temperature, ThermalMaterial material) {
-        if(!Double.isFinite(volume) || volume <= 0) {
-            throw new IllegalArgumentException("Volume must be finite and positive");
-        }
-        if(!Double.isFinite(temperature) || temperature < 0) {
-            throw new IllegalArgumentException("Temperature must be finite and non-negative");
-        }
-        if(material == null) {
-            throw new IllegalArgumentException("Material must exist");
-        }
-        this.volume = volume;
-        this.temperature = temperature;
-        this.material = material;
+    public ThermalCell(double temperature, ThermalMaterial material) {
+        this.temperature = requireNonNegativeFinite(temperature, "Temperature");
+        this.material = requireNonNull(material, "Thermal Material");
     }
 
-    /**
-    * @return the cell's volume in cubic meters (m^3)
-     */
-    public double getVolume() {
-        return volume;
-    }
     /**
     * @return the cell's temperature in Kelvin (K)
      */
@@ -50,36 +34,33 @@ public class ThermalCell {
     }
 
     /**
+     * @param volume the volume of the cell in cubic meters (m^3)
      * @return the cell's mass in kg
      */
-    public double mass() {
-        return material.density() * volume;
+    public double mass(double volume) {
+        requirePositiveFinite(volume, "Volume");
+        return requirePositiveFinite(material.density() * volume, "Mass");
     }
     /**
      * Calculates the cell's total heat capacity from its mass
      * and material's specific heat capacity.
-     *
+     * @param volume the volume of the cell in cubic meters (m^3)
      * @return the total heat capacity in J/K
      */
-    public double totalHeatCapacity() {
-        return mass() * material.specificHeatCapacity();
+    public double totalHeatCapacity(double volume) {
+        return requirePositiveFinite(mass(volume) * material.specificHeatCapacity(), "Total Heat Capacity");
     }
 
     /**
      * Adds or removes thermal energy from this cell, updating its temperature.
-     *
      * @param energy thermal energy in joules; negative values remove energy
+     * @param volume the volume of the cell in cubic meters (m^3)
      * @throws IllegalArgumentException if energy is non-finite or would
      *         result in a negative or non-finite temperature
      */
-    public void addEnergy(double energy) {
-        if(!Double.isFinite(energy)) {
-            throw new IllegalArgumentException("Energy must be finite");
-        }
-        double newTemp = temperature + energy/totalHeatCapacity();
-        if(!Double.isFinite(newTemp) || newTemp < 0) {
-            throw new IllegalArgumentException("Energy must result in a non-negative, finite temperature");
-        }
-        temperature = newTemp;
+    public void addEnergy(double energy, double volume) {
+        requireFinite(energy, "Energy");
+        double newTemperature = temperature + energy / totalHeatCapacity(volume);
+        temperature = requireNonNegativeFinite(newTemperature, "New Temperature");
     }
 }
